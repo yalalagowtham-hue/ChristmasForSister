@@ -34,7 +34,7 @@ function finish(date,f){const r=screen("Treat fixed! 🥳");
 const text="Treat confirmed: "+f+" on "+date+". Pakka promise!";
 add("p",text,r);
 button("Send confirmation 📲",()=>{
-location.href="https://wa.me/?text="+encodeURIComponent(text)},r)}
+location.href="https://wa.me/916302616448?text="+encodeURIComponent(text)},r)}
 ask();
 const timer=setInterval(()=>{if(done)return;
 let t=["main","s5","c"].map(i=>document.getElementById(i)).find(e=>e&&!e.hidden);
