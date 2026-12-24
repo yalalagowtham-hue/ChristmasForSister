@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laddu's Christmas Mission</title>
+<style>
+body{margin:0;min-height:100vh;text-align:center;color:#fff;overflow-x:hidden;
+font-family:system-ui,sans-serif;background:linear-gradient(160deg,#0f5132,#7b1030,#23104f) fixed}
+section{max-width:460px;margin:24px auto;padding:22px 16px;border-radius:26px;
+background:#ffffff1c;border:3px dashed #ffd36e;width:84%}
+h1,h2{color:#ffd36e}
+button{font:700 1.1rem system-ui;border:0;border-radius:40px;padding:13px 22px;margin:6px;
+background:#ffd36e;color:#47091b;box-shadow:0 5px 0 #b8860b}
+[hidden]{display:none!important}
+.big{font-size:6rem;animation:wob 1s infinite}
+@keyframes wob{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+#run{transition:transform .25s}
+#arena{position:relative;height:300px;overflow:hidden;background:#0004;border-radius:18px}
+#arena button{position:absolute;font-size:2.6rem;background:none;box-shadow:none;padding:0}
+#wheel{font-size:2rem;min-height:3.2em}
+img{margin:6px 0;box-sizing:border-box;width:100%;border-radius:20px;border:5px solid #ffd36e}
+.fall{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style></head><body>
+
+<section id="s1"><h1>🎅 Laddu, Santa needs you!</h1>
+<div class="big">🎄</div><p>Your gift is locked. Finish 3 missions to open it.</p>
+<button id="run">Start Mission 🚀</button><p id="tease"></p></section>
+
+<section id="s2" hidden><h2>Mission 1: Catch 8 gifts 🎁</h2>
+<p>Caught: <b id="score">0</b> / 8</p><div id="arena"></div></section>
+
+<section id="s3" hidden><h2>Mission 2: Naughty or Nice? 🤔</h2>
+<div class="big">🔍</div><button id="scan">Scan me</button><p id="result"></p>
+<button id="next3" hidden>Next mission ➡️</button></section>
+
+<section id="s4" hidden><h2>Mission 3: Spin for your coupon 🎡</h2>
+<p id="wheel">❓</p><button id="spin">SPIN!</button>
+<button id="next4" hidden>Open my gift 🎁</button></section>
+
+<section id="s5" hidden><h1>Merry Christmas, Laddu! 🎉</h1>
+<p>Throwback 📸</p><img src="then.jpg" alt="Throwback" onerror="this.hidden=true"><p>Recently 😎</p><img src="now.jpg" alt="Recent photo" onerror="this.hidden=true">
+<h2>Old memories, same fun 🤝</h2>
+<p>Dear Laddu ❤️</p>
+<p>Mission complete! From old memories to today, life is more fun with you around.</p>
+<p>May your new year be full of big laughs, good food, great success and zero boring days.</p>
+<p>With lots of love,<br>Your Brother ❤️</p>
+<p>Will you give me a treat?</p><button onclick="this.textContent='Yay! Party booked 🥳'">YES 😋</button><button style="transition:.2s" onpointerdown="this.style.transform='translate('+(Math.random()*180-90)+'px,'+(Math.random()*140-70)+'px)'">NO 🙄</button><br><button id="party">🎆 Party Button</button><button id="share">📤 Share</button>
+<button onclick="location.reload()">🔁 Play again</button></section>
+<button id="music" hidden>🔊 Music</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const R=n=>Math.floor(Math.random()*n);
+function drop(c,n){for(let i=0;i<n;i++){const e=document.createElement("span");
+e.className="fall";e.textContent=c[i%c.length];e.style.left=R(94)+"vw";
+e.style.fontSize=12+R(22)+"px";e.style.animationDuration=2+Math.random()*4+"s";
+e.onanimationend=()=>e.remove();document.body.append(e)}}
+setInterval(()=>drop(["❄"],2),500);
+function go(n){for(let i=1;i<6;i++)$("s"+i).hidden=i!==n;scrollTo(0,0);drop(["🎉","⭐"],30)}
+
+const F={C:262,D:294,E:330,F:349,G:392,A:440,B:494,H:523};
+const T="D G G A G F E E E A A B A G F D D B B H B A G E D D E A F G2".split(" ");
+let ac,i=0,t,on=false;
+function tone(f,l){const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.2,now);
+g.gain.exponentialRampToValueAtTime(.001,now+l);o.connect(g);g.connect(ac.destination);
+o.start();o.stop(now+l)}
+function play(){const n=T[i++%T.length],l=+n.slice(1)||1;tone(F[n[0]],l*.35);
+t=setTimeout(play,l*330)}
+function music(v){on=v;clearTimeout(t);$("music").textContent=v?"🔇 Pause music":"🔊 Play music";
+if(v){ac=ac||new AudioContext();ac.resume();play()}}
+$("music").onclick=()=>music(!on);
+
+let tries=0;const tease=["Too slow! 😜","Missed me! 🤭","Try again 😂","So close! 🙃","Are you tired? 🥱","OK, last one... 😏"];
+$("run").onclick=()=>{
+if(tries<6){$("run").style.transform="translate("+(R(160)-80)+"px,"+(R(120)-60)+"px)";
+$("tease").textContent=tease[tries++];return}
+$("music").hidden=false;music(true);go(2);game()};
+
+function game(){let s=0;const add=()=>{if(s>=8)return;
+const b=document.createElement("button");b.textContent=["🎁","🍬","🎅"][R(3)];
+b.style.left=R(80)+"%";b.style.top=R(78)+"%";
+b.onclick=()=>{b.remove();$("score").textContent=++s;if(s===8){$("arena").textContent="";go(3)}};
+$("arena").append(b);setTimeout(()=>{b.remove()},1700);setTimeout(add,650)};add()}
+
+$("scan").onclick=()=>{$("scan").hidden=true;let n=0;
+const q=["Scanning... 🔎","Checking snack theft... 🍪","Counting fights... 🥊"];
+const k=setInterval(()=>{if(n<3){$("result").textContent=q[n++];return}
+clearInterval(k);$("result").textContent="Result: 99% Nice, 1% Drama Expert 🎭";
+$("next3").hidden=false},900)};
+$("next3").onclick=()=>go(4);
+
+const C=["🍫 One chocolate treat","🍕 One pizza party","📺 TV remote for a day",
+"🤝 I take your side once","🍦 Ice cream on me","😇 No teasing for 1 hour"];
+$("spin").onclick=()=>{$("spin").hidden=true;let n=0,d=60;
+const roll=()=>{$("wheel").textContent=C[R(6)];
+if(n++<20){d+=12;setTimeout(roll,d);return}
+$("next4").hidden=false;drop(["🎊"],40)};roll()};
+$("next4").onclick=()=>{go(5);drop(["❤️","🎊","✨","🎁"],90)};
+
+$("party").onclick=()=>{drop(["🎆","💖","🥳","🎈"],90);document.body.animate(
+[{filter:"hue-rotate(0deg)"},{filter:"hue-rotate(360deg)"}],2000)};
+$("share").onclick=()=>{if(navigator.share)navigator.share({url:location.href}).catch(()=>{});
+else prompt("Copy this link",location.href)};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
+</script></body></html>
