@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Swetha Akka and Sravan Bava</title>
+<style>
+body{margin:0;min-height:100vh;text-align:center;color:#fff8e7;overflow-x:hidden;
+font-family:Georgia,serif;background:linear-gradient(#050b2e,#1b2a6b,#0d5c63) fixed}
+section{max-width:440px;margin:auto;padding:26px 16px}
+h1,h2{color:#ffd978}
+button{font:bold 1.1rem Georgia;border:2px solid #ffd978;border-radius:30px;
+padding:13px 20px;margin:7px;background:#ffffff14;color:#fff8e7}
+button.on{background:#ffd978;color:#2a1a00;box-shadow:0 0 25px #ffd978}
+[hidden]{display:none!important}
+.big{font-size:5rem;animation:beat 1.4s infinite}
+@keyframes beat{20%{transform:scale(1.2)}40%{transform:scale(1)}}
+#stars button{font-size:1.8rem;padding:8px 12px;margin:3px}
+#bless{min-height:4em;font-size:1.15rem}
+#photo{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 85%;
+border-radius:24px;border:5px solid #ffd978;box-shadow:0 0 35px #ffd97899}
+.fall{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+</style></head><body>
+<section id="a">
+<h1>A Christmas gift for two 🎄</h1>
+<div class="big">💞</div>
+<p>It opens only when you both tap your hearts.</p>
+<button id="h1">🤍 Swetha Akka</button><button id="h2">🤍 Sravan Bava</button>
+</section>
+<section id="b" hidden>
+<h2>Light all five stars ✨</h2>
+<div id="stars"></div><p id="bless">Each star holds a wish for you.</p>
+<button id="see" hidden>See your gift 🎁</button>
+</section>
+<section id="c" hidden>
+<h1>Merry Christmas,<br>Swetha Akka & Sravan Bava!</h1>
+<img id="photo" src="photo.jpg" alt="Swetha Akka and Sravan Bava" onerror="this.hidden=true">
+<h2>A beautiful pair ❤️</h2>
+<p>Dear Akka and Bava,</p>
+<p>Merry Christmas! You two bring so much warmth to our family. Seeing you together
+always makes the day feel like a celebration.</p>
+<p>May your home be full of love, laughter, good health and success,
+and may your bond grow stronger with every year.</p>
+<p>With love and respect,<br>Your Thammudu 🙏</p>
+<button id="more">🎆 Celebrate</button>
+<button onclick="location.reload()">🔁 Replay</button>
+</section>
+<button id="music" hidden>🔊 Music</button>
+<script>
+const $=id=>document.getElementById(id);
+function drop(c,n){for(let i=0;i<n;i++){const e=document.createElement("span");
+e.className="fall";e.textContent=c[i%c.length];e.style.left=Math.random()*94+"vw";
+e.style.fontSize=12+Math.random()*20+"px";
+e.style.animationDuration=3+Math.random()*4+"s";
+e.onanimationend=()=>e.remove();document.body.append(e)}}
+setInterval(()=>drop(["❄️","✨"],1),300);
+
+const F={C:262,D:294,E:330,F:349,G:392};
+const T="E E E2 E E E2 E G C D E4 F F F F F E E E E D D E D2 G2".split(" ");
+let ac,i=0,t,on=false;
+function play(){const n=T[i++%T.length],l=+n.slice(1)||1;
+const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+o.frequency.value=F[n[0]]*2;g.gain.setValueAtTime(.16,now);
+g.gain.exponentialRampToValueAtTime(.001,now+l*.35);o.connect(g);g.connect(ac.destination);
+o.start();o.stop(now+l*.35);t=setTimeout(play,l*310)}
+function music(v){on=v;clearTimeout(t);$("music").textContent=v?"🔇 Pause music":"🔊 Play music";
+if(v){ac=ac||new AudioContext();ac.resume();play()}}
+$("music").onclick=()=>music(!on);
+
+function go(x){["a","b","c"].forEach(s=>$(s).hidden=s!==x);scrollTo(0,0)}
+["h1","h2"].forEach(id=>$(id).onclick=()=>{const b=$(id);
+b.classList.add("on");b.textContent=b.textContent.replace("🤍","❤️");
+if($("h1").classList.contains("on")&&$("h2").classList.contains("on")&&!on){
+$("music").hidden=false;music(true);drop(["❤️","💖"],50);setTimeout(()=>go("b"),1200)}});
+
+let lit=0;
+["May your love grow every day 💕","May your home always be full of laughter 🏡",
+"May you both stay healthy and strong 🌿","May your work bring great success 🌟",
+"May all your shared dreams come true ✨"].forEach(w=>{
+const b=document.createElement("button");b.textContent="☆";
+b.onclick=()=>{$("bless").textContent=w;
+if(!b.classList.contains("on")){b.classList.add("on");b.textContent="★";lit++}
+if(lit===5)$("see").hidden=false};$("stars").append(b)});
+$("see").onclick=()=>{go("c");drop(["🎊","❤️","🌸","✨"],100)};
+$("more").onclick=()=>drop(["🎆","🎉","💐","💛"],90);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
+</script></body></html>
