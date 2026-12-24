@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Treasure Hunt For Laddu Akka</title>
+<style>
+body{margin:0;min-height:100vh;text-align:center;color:#4a2400;overflow-x:hidden;
+font-family:Georgia,serif;background:linear-gradient(#ffe9a8,#ffc2a1,#f58ab0) fixed}
+main{max-width:440px;margin:24px auto;width:90%;padding:22px 0;border-radius:28px;
+background:#fffaf0ee;box-shadow:0 12px 40px #0003}
+h1,h2{color:#b3123f;margin:12px}
+p{margin:12px 18px}
+button{font:bold 1.1rem Georgia;border:2px solid #e8a200;border-radius:30px;
+padding:12px 20px;margin:6px;background:#ffd85c;color:#4a2400}
+#boxes{display:grid;grid-template-columns:repeat(3,1fr);padding:0 14px}
+#boxes button{font-size:2rem;border-radius:16px}
+#photo{width:92%;border-radius:18px;border:5px solid #e8a200}
+.big{font-size:5rem;animation:hop 1.2s infinite}
+@keyframes hop{50%{transform:translateY(-16px)}}
+.fall{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+</style></head><body>
+<main id="m"></main>
+<button id="music" hidden>🔊 Music</button>
+<template id="end">
+<h1>Merry Christmas, Laddu Akka! 🎄</h1>
+<img id="photo" src="photo.jpg" alt="Laddu Akka and us" onerror="this.hidden=true">
+<h2>You found the treasure: us 💛</h2>
+<p>Dear Laddu Akka,</p>
+<p>Thank you for looking out for us, laughing with us and putting up with all our noise.
+Home is sweeter because of you.</p>
+<p>May this Christmas and the new year bring you good health, big success,
+peace of mind and everything you are wishing for.</p>
+<p>With lots of love,<br>Your Thammudu ❤️</p>
+<button id="more">🟠 Laddu Shower</button>
+<button onclick="location.reload()">🔁 Play again</button>
+</template>
+<script>
+const $=id=>document.getElementById(id);
+const R=n=>Math.floor(Math.random()*n);
+function drop(c,n){for(let i=0;i<n;i++){const e=document.createElement("span");
+e.className="fall";e.textContent=c[i%c.length];e.style.left=R(94)+"vw";
+e.style.fontSize=12+R(20)+"px";e.style.animationDuration=2+Math.random()*4+"s";
+e.onanimationend=()=>e.remove();document.body.append(e)}}
+setInterval(()=>drop(["✨","❄️"],1),350);
+
+const F={B:247,C:262,D:294,E:330,F:349,G:392,A:440};
+const T="G3 A G2 E4 G3 A G2 E4 D4 D2 B4 C4 C2 G4".split(" ");
+let ac,i=0,t,on=false;
+function play(){const n=T[i++%T.length],l=+n.slice(1)||1;
+const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+o.frequency.value=F[n[0]]*2;g.gain.setValueAtTime(.18,now);
+g.gain.exponentialRampToValueAtTime(.001,now+l*.4);o.connect(g);g.connect(ac.destination);
+o.start();o.stop(now+l*.4);t=setTimeout(play,l*330)}
+function music(v){on=v;clearTimeout(t);$("music").textContent=v?"🔇 Pause music":"🔊 Play music";
+if(v){ac=ac||new AudioContext();ac.resume();play()}}
+$("music").onclick=()=>music(!on);
+
+function show(title,text){$("m").innerHTML="<h2>"+title+"</h2><p>"+text+"</p>"}
+function btn(label,fn,box){const b=document.createElement("button");
+b.textContent=label;b.onclick=()=>fn(b);(box||$("m")).append(b)}
+
+const Q=[["I am round, sweet and share your name. Who am I?",["Jalebi","Laddu","Cake"],1],
+["Santa comes down through me. What am I?",["Chimney","Window","Fridge"],0],
+["What is better than any Christmas gift?",["A new phone","Chocolate","My Akka"],2]];
+function riddle(n){if(n===Q.length)return hunt();
+show("Clue "+(n+1)+" of 3 🗝️",Q[n][0]);
+const h=document.createElement("p");
+Q[n][1].forEach((a,j)=>btn(a,()=>{
+if(j===Q[n][2]){drop(["⭐"],20);riddle(n+1)}else h.textContent="Nice try! Guess again 😄"}));
+$("m").append(h)}
+function hunt(){show("Find the hidden key 🔑","It is in one of these boxes.");
+const g=document.createElement("div");g.id="boxes";$("m").append(g);
+const key=R(9);let tries=0;
+for(let j=0;j<9;j++)btn("🎁",b=>{tries++;
+if(j===key||tries===5){b.textContent="🔑";g.style.pointerEvents="none";setTimeout(reveal,900);return}
+b.textContent=["💨","🍪","🧦"][R(3)];b.disabled=true},g)}
+function reveal(){$("m").replaceChildren($("end").content.cloneNode(true));
+scrollTo(0,0);drop(["🟠","❤️","🎊"],90);$("more").onclick=()=>drop(["🟠","🟡","💛"],80)}
+
+show("Laddu Akka, a treasure is hidden for you!","<span class='big'>🗺️</span>");
+btn("Start the hunt ➡️",()=>{$("music").hidden=false;music(true);riddle(0)});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
+</script></body></html>
