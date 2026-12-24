@@ -43,7 +43,7 @@ img{margin:6px 0;box-sizing:border-box;width:100%;border-radius:20px;border:5px 
 <p>Mission complete! From old memories to today, life is more fun with my brother around.</p>
 <p>May your new year be full of big laughs, good food, great success and zero boring days.</p>
 <p>With lots of love,<br>Your Brother ❤️</p>
-<p>Will you give me a treat?</p><button onclick="this.textContent='Yay! Party booked 🥳'">YES 😋</button><button style="transition:.2s" onpointerdown="this.style.transform='translate('+(Math.random()*180-90)+'px,'+(Math.random()*140-70)+'px)'">NO 🙄</button><br><button id="party">🎆 Party Button</button><button id="share">📤 Share</button>
+<button id="party">🎆 Party Button</button><button id="share">📤 Share</button>
 <button onclick="location.reload()">🔁 Play again</button></section>
 <button id="music" hidden>🔊 Music</button>
 
@@ -102,4 +102,4 @@ $("party").onclick=()=>{drop(["🎆","💖","🥳","🎈"],90);document.body.ani
 $("share").onclick=()=>{if(navigator.share)navigator.share({url:location.href}).catch(()=>{});
 else prompt("Copy this link",location.href)};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
-</script></body></html>
+</script><script src="../treat.js"></script></body></html>
