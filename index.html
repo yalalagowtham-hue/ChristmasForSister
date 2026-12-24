@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Christmas Surprise For You</title>
+<style>
+body{margin:0;min-height:100vh;text-align:center;color:#fff6ea;
+font-family:Georgia,serif;background:#0b1033;overflow-x:hidden}
+section,header{max-width:520px;margin:auto;padding:14px}
+.card{background:#ffffff18;border:1px solid #fff3;border-radius:22px;padding:18px}
+h1,h2{color:#ffd36e}
+button{font-size:1.1rem;border:0;border-radius:40px;padding:13px 22px;margin:5px;
+background:linear-gradient(135deg,#ffd36e,#ff8fb8);color:#3a0a14}
+[hidden]{display:none!important}
+.big{font-size:8rem;background:none;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(5deg)}}
+.lights{font-size:.8rem;animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.35}}
+.fall{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#photo{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:center 80%;
+border:4px solid #ffd36e;border-radius:20px}
+#tree{font-size:2rem;line-height:1.25}
+#tree span{cursor:pointer}
+#gifts button{font-size:2rem}
+</style></head><body>
+<div class="lights">🔴🟡🟢🔵🔴🟡🟢🔵🔴🟡🟢🔵</div>
+<section id="intro">
+<h1>A Special Christmas Surprise For You</h1>
+<button class="big" id="box">🎁</button><br>
+<button id="open">Open Your Christmas Gift</button>
+</section>
+<main id="main" hidden>
+<header><h1>Merry Christmas, Spoorthi!</h1>
+<img id="photo" src="photo.jpg" alt="Spoorthi" onerror="this.hidden=true"></header>
+<section class="card"><p>Dear Spoorthi ❤️</p><p>Merry Christmas!</p>
+<p>You are one of the most special people in my life. Thank you for bringing
+happiness, laughter and wonderful memories into our family.</p>
+<p>May your life always be filled with happiness, success, peace and beautiful moments.</p>
+<p>No Christmas gift can be more special than having you as my sister.</p>
+<p>With lots of love,<br>Your Brother ❤️</p></section>
+<section><h2 id="count"></h2></section>
+<section class="card"><h2>Tap the tree to decorate it</h2><div id="tree"></div></section>
+<section><h2>Open your little gifts</h2><div id="gifts"></div><p id="wish"></p></section>
+<section><button id="last">💝 Final Surprise</button>
+<div class="card" id="final" hidden><h2>My best gift is you ❤️</h2>
+<p>I will always be on your side, this Christmas and every one after it.</p></div>
+<p><button id="music">⏸ Music</button><button id="share">📤 Share</button>
+<button onclick="location.reload()">🔁 Replay</button></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function drop(c,n){for(let i=0;i<n;i++){const e=document.createElement("span");
+e.className="fall";e.textContent=c[i%c.length];e.style.left=Math.random()*95+"vw";
+e.style.fontSize=10+Math.random()*16+"px";
+e.style.animationDuration=3+Math.random()*5+"s";
+e.onanimationend=()=>e.remove();document.body.append(e)}}
+setInterval(()=>drop(["❄"],3),500);
+const F={C:262,D:294,E:330,F:349,G:392};
+const T="E E E2 E E E2 E G C D E4 F F F F F E E E E D D E D2 G2".split(" ");
+let ac,i=0,t,on=false;
+function play(){const n=T[i++%T.length],len=+n.slice(1)||1;
+const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+o.frequency.value=F[n[0]]*2;g.gain.setValueAtTime(.15,now);
+g.gain.exponentialRampToValueAtTime(.001,now+len*.3);
+o.connect(g);g.connect(ac.destination);o.start();o.stop(now+len*.3);
+t=setTimeout(play,len*300)}
+function music(v){on=v;clearTimeout(t);$("music").textContent=v?"⏸ Music":"▶ Music";
+if(v){ac=ac||new AudioContext();ac.resume();play()}}
+$("music").onclick=()=>music(!on);
+$("open").onclick=$("box").onclick=()=>{$("intro").hidden=true;$("main").hidden=false;
+music(true);drop(["🎉","❤️","⭐","✨"],70)};
+function count(){const d=new Date(),x=new Date(d.getFullYear(),11,25);
+if(d.getMonth()==11&&d.getDate()==25){$("count").textContent="🎄 It's Christmas Day! 🎄";return}
+if(d>x)x.setFullYear(x.getFullYear()+1);const s=Math.floor((x-d)/1000);
+$("count").textContent="Christmas in "+Math.floor(s/86400)+"d "+
+Math.floor(s/3600)%24+"h "+Math.floor(s/60)%60+"m "+s%60+"s"}
+count();setInterval(count,1000);
+const D=["🔴","🎀","🔔","⭐","❤️"];let k=0;
+[1,2,3,4,5,6].forEach(n=>{const row=document.createElement("div");
+for(let j=0;j<n;j++){const b=document.createElement("span");b.textContent="🌲";
+b.onclick=()=>b.textContent=D[k++%D.length];row.append(b)}$("tree").append(row)});
+["May you smile every day 😊","May your dreams come true 🌟",
+"One chocolate treat from your brother 🍫"].forEach(w=>{
+const b=document.createElement("button");b.textContent="🎁";
+b.onclick=()=>{$("wish").textContent=w;drop(["✨"],20)};$("gifts").append(b)});
+$("last").onclick=()=>{$("final").hidden=false;drop(["❤️","💖","🎊"],90)};
+$("share").onclick=()=>{const u=location.href;
+if(navigator.share)navigator.share({url:u}).catch(()=>{});
+else prompt("Copy this link",u)};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
